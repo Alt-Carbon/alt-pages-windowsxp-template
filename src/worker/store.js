@@ -45,7 +45,7 @@ const summary = (books) => {
 
 // What the page gets per book: everything the feed has, reviews in full. Covers are served from
 // this site (/reading/covers/<stamp>/<id>.jpg).
-const slim = (b) => {
+export const slim = (b) => {
   const path = coverPath(b.cover);
   return {
     id: b.id,
@@ -66,7 +66,7 @@ const slim = (b) => {
   };
 };
 
-const newest = (a, b) => (b.readAt || b.addedAt || "").localeCompare(a.readAt || a.addedAt || "");
+export const newest = (a, b) => (b.readAt || b.addedAt || "").localeCompare(a.readAt || a.addedAt || "");
 
 // The page's slice: what is being read now, the newest read, counts over every page.
 export function buildView(meta, reading, first, report) {

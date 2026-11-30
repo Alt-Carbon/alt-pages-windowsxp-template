@@ -3,7 +3,9 @@
 // The sync itself runs in the ShelfSync Durable Object (sync-object.js).
 //
 // GET  /reading/view.json         the shelf, for the Reading page and the home page
-// GET  /reading/books.json        every book synced so far
+// GET  /reading/books.json        every book synced so far (also the public API: CORS open)
+// GET  /reading/connect, POST /reading/import   the Shelf Sync extension (import.js); a shelf it
+//                                 sent takes the place of the feed sync's, which Goodreads ended
 // GET  /reading/status            the object's report: last run, next alarm
 // POST /reading/sync              run a sync now (at most one every 30 s)
 // GET  /reading/covers/<stamp>/<id>.jpg   a cover, fetched from Goodreads once and kept
@@ -32,6 +34,7 @@ import { UA } from "./core/sync.js";
 import { allBooks } from "./store.js";
 import { postsName } from "./posts-store.js";
 import { auth } from "./auth.js";
+import { connect, receive, imported, demo } from "./import.js";
 import { weekly } from "./updates.js";
 import { sayHello } from "./hello.js";
 
@@ -70,23 +73,27 @@ async function stamp(request, res) {
 const age = (iso) => (iso ? Date.now() - Date.parse(iso) : Infinity);
 const object = (env, userId) => env.SYNC.get(env.SYNC.idFromName(userId));
 
-// The built config, cached per isolate for a minute.
-let config = { at: 0, userId: null };
-async function profileId(env, request) {
-  if (Date.now() - config.at < CONFIG_TTL) return config.userId;
+// The built config, cached per isolate for a minute: the Goodreads profile, and the Shelf Sync
+// code (import.js) when the extension is paired.
+let config = { at: 0, userId: null, extension: null };
+async function readingConfig(env, request) {
+  if (Date.now() - config.at < CONFIG_TTL) return config;
   let userId = null;
+  let extension = null;
   try {
     const res = await env.ASSETS.fetch(new URL(`${BASE}/config.json`, request.url));
     if (res.ok) {
       const c = await res.json();
+      extension = typeof c.extension === "string" && c.extension ? c.extension : null;
       userId = c.userId || (c.name ? await idForName(env, c.name) : null) || null;
     }
   } catch {
     /* no config: no profile */
   }
-  config = { at: Date.now(), userId };
-  return userId;
+  config = { at: Date.now(), userId, extension };
+  return config;
 }
+const profileId = async (env, request) => (await readingConfig(env, request)).userId;
 
 // A profile given by name (goodreads.com/asharao) when the build could not look up its number:
 // asked of Goodreads once, then kept in KV.
@@ -175,6 +182,18 @@ export default {
 
     const cover = /^\/covers\/(\d+[a-z]?\/\d+)\.jpg$/.exec(path);
     if (cover) return image(env, ctx, `img:cover:${cover[1]}`, coverSource(cover[1]));
+
+    // The Shelf Sync extension: pairing, receiving, and serving what it sent.
+    const { extension } = await readingConfig(env, request);
+    if (path === "/connect") return connect(request, env, extension);
+    if (path === "/import") return receive(request, env, extension);
+    if ((extension || demo(env)) && (path === "/view.json" || path === "/books.json")) {
+      const kept = await imported(env, path === "/books.json" ? "books" : "view");
+      if (kept) return kept;
+      // Paired, nothing sent yet: an empty shelf rather than the sample.
+      if (path === "/books.json") return json({ error: "Not synced yet" }, 404);
+      return json({ syncing: true, syncedAt: null, reading: [], read: [] }, 200, "no-store");
+    }
 
     const userId = await profileId(env, request);
     // No profile connected: the sample shelf and the other static files under /reading.

@@ -24,6 +24,7 @@ export const Site = z.object({
   photo: z.string().default(""),
   social: z.array(link).default([]),
   goodreads: z.string().default(""),
+  shelfSync: z.string().default(""), // the Shelf Sync extension's code (src/worker/import.js)
   // Where the owner publishes elsewhere; their newest posts join the Writing page (src/worker/core/posts.js).
   medium: z.string().default(""),
   substack: z.string().default(""),
