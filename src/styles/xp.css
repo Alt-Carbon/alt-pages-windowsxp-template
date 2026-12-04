@@ -455,6 +455,8 @@ mark.mn:hover,mark.mn.on{background:#FFE37A}
 .row2{display:flex;align-items:center;gap:10px;margin-top:8px}
 .wallnote{font-size:var(--fs-2xs);color:var(--mute)}
 .wallnote:empty{display:none}
+.wallnote.mine{display:block;margin-top:10px;max-width:36em}
+.wallnote.mine a{color:var(--link);text-decoration:underline}
 
 /* ---------------------------------------------------------------- taskbar
    The blue bar: a green Start button rounded on the right, window buttons in a lighter blue, and the

@@ -34,7 +34,6 @@ export function aboutParts(): Part[] {
   }
   if (about.contact) B.push([{ text: "Contact\n" }, { text: plain(about.contact), field: "about.contact" }]);
   if (about.facts.length) B.push([{ text: about.facts.map((f) => `${f.label}\t${plain(f.value)}`).join("\n"), field: "about.facts" }]);
-  if (about.shortBio) B.push([{ text: "Short bio\n" }, { text: about.shortBio, field: "about.shortBio" }]);
   const parts = blocks(B);
   const last = parts[parts.length - 1]!;
   last.text = last.text.trimEnd();

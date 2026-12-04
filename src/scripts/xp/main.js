@@ -689,6 +689,10 @@ function runDialog() {
   requestAnimationFrame(() => $("#run-in")?.focus());
 }
 
+// What's picked here stays in this browser, which owners trying their own site didn't know (Arya's
+// test, 4 Dec 2026): so the dialog says so, and points the owner to the setting everyone sees.
+const MINE = `Only for you, in this browser: everyone else sees ${escH(DATA.first)}’s wallpaper. Your site? <a href="/admin/#/settings">Set it for everyone in your editor</a>, under Site settings, Desktop.`;
+
 /* Display Properties: Desktop (the wallpaper, saved in this browser) and Appearance (XP or Classic, and
    the colour scheme). */
 function displayDialog() {
@@ -699,7 +703,8 @@ function displayDialog() {
     <div class="xpane" data-xp="desktop"><div class="mon"><div class="scr" id="wallprev"></div></div>
       <p class="lab">Background:</p><ul class="wlist" role="listbox" id="wlist">${items}</ul>
       <div class="row2"><button class="btn" type="button" data-pick>Browse…</button><span class="wallnote" id="wallnote"></span></div>
-      <input type="file" accept="image/*" id="wallfile" hidden></div>
+      <input type="file" accept="image/*" id="wallfile" hidden>
+      <p class="wallnote mine">${MINE}</p></div>
     <div class="xpane" data-xp="appearance" hidden><div class="mon"><div class="scr demo"><div class="demo-win"><div class="demo-t">Active Window</div><div class="demo-b"></div></div></div></div>
       <p class="lab">Windows and buttons:</p><div class="seg" data-cls-seg><button type="button" data-c="0" aria-pressed="${!classic}">${escH(DATA.first)} XP style</button><button type="button" data-c="1" aria-pressed="${classic}">Classic style</button></div>
       <p class="lab">Color scheme:</p><div class="seg" data-theme-seg><button type="button" data-t="blue" aria-pressed="${scheme === "blue"}">Default (blue)</button><button type="button" data-t="olive" aria-pressed="${scheme === "olive"}">Olive Green</button><button type="button" data-t="silver" aria-pressed="${scheme === "silver"}">Silver</button></div></div>`, "",
