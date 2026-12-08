@@ -87,7 +87,7 @@ write("src/generated/build.json", JSON.stringify({ ...buildInfo, builtAt: same &
 // Site settings → Advanced; empty means never. A site.json from before the setting existed has
 // no such key and gets the company's dashboard. It lives here, not in wrangler.jsonc `vars`,
 // because the Deploy button shows vars to the person deploying.
-const DEFAULT_DASHBOARD = "https://alt-pages-dashboard.manish-176.workers.dev";
+const DEFAULT_DASHBOARD = "https://pages.altcarbon.com";
 const dashboard = String(adv.dashboard ?? DEFAULT_DASHBOARD).trim().replace(/\/+$/, "");
 mkdirSync("public/hello", { recursive: true });
 // The weekly update (src/worker/update.js) reads which template to follow from here too.
